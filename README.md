@@ -42,9 +42,15 @@ The offline mentor recognises a limited set of phrases such as “double voltage
 - **learning.js** contains sweep, review, assignment validation and fault rules. **instruments.js** manages the graph, local history, Tamil guide and classroom controls.
 - Completion IDs, first-response counters and pinned circuit settings are stored in localStorage when available. Clear progress resets all three. Storage restrictions may limit progress to the current page. No analytics or external resources. SVG markup uses internal labels and bounded numeric inputs.
 
+## Input handling and privacy
+
+- **session.js** accepts compact setup codes and links to the current hosted lab. Offline copies also recognise the original AETHER Pages address. A directory URL and its index.html are equivalent. A pasted URL is parsed locally and never opened. The fragment must pass the same lab, topology, slider range and step checks as a saved pin.
+- Stored progress is untrusted. Oversized or malformed entries are ignored. The app keeps up to ten distinct pins and nine prediction counters. If browser storage is unavailable, the session continues in memory.
+- **render.js** draws circuits and plots using DOM and SVG nodes. The comparison calculation returns coordinates and labels separately from presentation. Dynamic labels use text nodes. The content policy permits local scripts and styles and blocks form submissions and network connections.
+
 ## Tests
 
-With Node.js 24, run `node --test --test-isolation=none` from the extracted project directory. No packages are required.
+Run `node --test` from the extracted project directory with Node.js 24. No packages are required.
 
 - **physics.test.js** covers invalid inputs, zero supply, units, topology, regulation threshold, goal feasibility and current conservation over 16,146 slider combinations.
 - **workflow.test.js** exercises the interface handlers using minimal DOM doubles, including comparison, retry, navigation, scoring and reset.

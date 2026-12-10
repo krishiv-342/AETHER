@@ -6,47 +6,21 @@ const faults=[
 ];
 let detective=false;
 const topics=['Inverse resistance','Power and voltage','Ampere conversion','Topology','Series current','Parallel voltage','Supply limit','Current sharing','Zener balance'];
-function restoreLearning(){
-  try{
-    const saved=JSON.parse(localStorage.getItem('aether-learning'));
-    if(!Array.isArray(saved.stats)||!Array.isArray(saved.logs))throw Error();
-    const stats=saved.stats.slice(0,9).map(a=>Array.isArray(a)&&a.length===3&&a.every(n=>Number.isSafeInteger(n)&&n>=0)&&a[0]>=a[1]&&a[1]>=a[2]?a:null);
-    const logs=saved.logs.filter(s=>typeof s==='string'&&assignment(s)).slice(0,10);
-    return {stats,logs};
-  }catch{return {stats:[],logs:[]}}
-}
-let memory=restoreLearning();
+let memory=sessionData.restore(assignment);
 function saveLearning(){
-  try{localStorage.setItem('aether-learning',JSON.stringify(memory))}catch{}
+  sessionData.saveLearning(memory);
 }
 function flowRate(mA){
   return mA<5?'slow':mA<15?'medium':mA<35?'fast':'rapid';
 }
-function plot(y){
-  const points=sweep(lab,x);
-  const unit=lab===2?'V':'mA';
-  const max=lab===2?6:points.at(-1)[1];
-  const px=v=>54+v*24, py=value=>126-104*value/max;
-  const value=lab===2?y.output:y.current;
-  const path=points.map(([v,n])=>px(v)+','+py(n)).join(' ');
-  const caption=x.v+' V input → '+fmt(value)+' '+unit;
-  el('axis').textContent=lab===2?'Output voltage vs supply voltage':'Supply current vs voltage';
-  el('plot').innerHTML=`<svg viewBox="0 0 535 160" role="img" aria-label="${caption}">
-    <path d="M54 22H486V126H54ZM54 74H486M270 22V126" stroke="var(--line)" fill="none"/>
-    <polyline points="${path}" stroke="var(--cyan)" fill="none" stroke-width="3"/>
-    <path d="M${px(x.v)} 126V${py(value)}H54" stroke="var(--gold)" stroke-dasharray="4 4" fill="none"/>
-    <circle cx="${px(x.v)}" cy="${py(value)}" r="6" fill="var(--gold)"/>
-    <text x="27" y="26">${+max.toFixed(1)}</text><text x="27" y="50">${unit}</text>
-    <text x="54" y="150">0</text><text x="270" y="150">9 V</text><text x="486" y="150">18 V</text></svg>
-    <p>${caption} · ${lab===2?(points.at(-1)[1]<5.1?'No regulation within this sweep.':'The flat section is the 5.1 V limit.'):'The slope is steeper at lower equivalent resistance.'}</p>`;
-}
+
 function rememberSetup(){
   const code=shareCode(lab,x);
   memory.logs=[code,...memory.logs.filter(s=>s!==code)].slice(0,10);
   saveLearning();dashboard();
 }
 function loadSetup(raw){
-  const setup=assignment(raw.slice(raw.indexOf('#')));
+  const setup=sessionData.parse(raw,assignment,location);
   if(!setup){el('shareStatus').textContent='Invalid setup. Paste an AETHER code or link.';return}
   start(setup.lab,setup.x);
   el('shareStatus').textContent='Loaded. Try the guided goal.';
@@ -59,7 +33,9 @@ function dashboard(){
     const total=rows.reduce((n,row)=>n+(row?.[0]||0),0);
     const hits=rows.reduce((n,row)=>n+(row?.[1]||0),0);
     const item=document.createElement('div');
-    item.innerHTML='<b>'+name+'</b>'+(done.has(i)?'Goal reached':'Goal open')+'<br>'+hits+' / '+total+' correct on first try'+(done.has(12+i)?'<br>Fault solved':'');
+    item.append(htmlNode('b',name),done.has(i)?'Goal reached':'Goal open',
+      htmlNode('br'),hits+' / '+total+' correct on first try');
+    if(done.has(12+i))item.append(htmlNode('br'),'Fault solved');
     scores.append(item);
   });
   const queue=review(memory.stats);

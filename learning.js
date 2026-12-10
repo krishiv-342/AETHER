@@ -12,11 +12,26 @@ function sweep(lab, x) {
   });
 }
 
+// The slider UI and shared assignments must accept the same values.
+const limits = Object.freeze({
+  v: Object.freeze({min:1, max:18, step:1}),
+  r: Object.freeze({min:100, max:1200, step:50}),
+  load: Object.freeze({min:100, max:2000, step:50})
+});
+
+function validSetting(key, value) {
+  if (!Object.hasOwn(limits,key) || !Number.isInteger(value)) return false;
+  const {min,max,step} = limits[key];
+  return value >= min && value <= max && (value-min)%step === 0;
+}
+
 function assignment(hash) {
+  if (typeof hash !== 'string' || hash.length > 24) return null;
   const match=/^#lab=([0-2])-([0-9]{1,2})-([0-9]{3,4})-([0-9]{3,4})-([01])$/.exec(hash);
   if(!match) return null;
   const [lab,v,r,load,p]=match.slice(1).map(Number);
-  if(v<1||v>18||r<100||r>1200||load<100||load>2000||r%50||load%50||(p&&lab!==1))return null;
+  if (p && lab !== 1) return null;
+  if (!validSetting('v',v) || !validSetting('r',r) || !validSetting('load',load)) return null;
   return {lab,x:{v,r,load,parallel:!!p}};
 }
 
@@ -41,4 +56,4 @@ function repaired(lab,x){
     x.v===6 && x.parallel && Math.abs(y.current-30)<0.001 && Math.abs(y.branch-15)<0.001,
     x.v===10 && x.load===1000 && y.zener>=4 && y.zener<=5][lab];
 }
-if(typeof module!=='undefined')module.exports={sweep,assignment,shareCode,record,review,repaired};
+if(typeof module!=='undefined')module.exports={sweep,assignment,shareCode,record,review,repaired,validSetting};

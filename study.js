@@ -49,7 +49,9 @@ function studyTools(solve, sweep) {
     const s=question.toLowerCase().trim();
     if(/wrong|goal|hint|stuck|repair|fix|mistake/.test(s))return goalText;
     if(/double|twice|2x/.test(s)&&/voltage|supply|r1|r₁|resistan|load|r2|r₂/.test(s)){
-      const key=/load|r2|r₂/.test(s)&&i?'load':/resistan|r1|r₁/.test(s)?'r':'v';
+      const mentionsLoad=/load|r2|r₂/.test(s);
+      if(i===0 && /r2|r₂/.test(s))return 'This circuit has only R₁. Try doubling its resistance.';
+      const key=mentionsLoad ? (i===0?'r':'load') : /resistan|r1|r₁/.test(s)?'r':'v';
       const next={...a,[key]:2*a[key]};
       const limit={v:18,r:1200,load:2000}[key];
       return 'Doubling '+({v:'supply voltage',r:'R₁',load:i===2?'load resistance':'R₂'}[key])+
@@ -66,16 +68,19 @@ function studyTools(solve, sweep) {
     const top=i===2?6:Math.max(...sets.map(points=>points.at(-1)[1]));
     const X=v=>68+v*24, Y=n=>130-110*n/top;
     const unit=i===2?'V':'mA';
-    const lines=sets.map((points,j)=>{
-      const prior=old&&j===0, setup=prior?old:a;
-      return '<g stroke="'+(prior?'#ce8432':'#159e98')+'"><polyline fill="none" stroke-width="3" '+
-        (prior?'stroke-dasharray="6 5" ':'')+'points="'+points.map(([v,n])=>X(v)+','+Y(n)).join(' ')+'"/>'+
-        '<circle cx="'+X(setup.v)+'" cy="'+Y(measure(i,setup).value)+'" r="'+(prior?7:4)+'" stroke-width="3" fill="none"/></g>';
-    }).join('');
-    return '<svg viewBox="0 0 540 165" role="img" aria-label="Supply sweep from zero to eighteen volts">'+
-      '<path stroke="currentColor" opacity=".5" fill="none" d="M68 20V130H500"/>'+lines+
-      '<text x="31" y="25">'+number(+top.toFixed(1))+'</text><text x="31" y="47">'+unit+'</text>'+
-      '<text x="68" y="154">0</text><text x="284" y="154">9 V</text><text x="500" y="154">18 V</text></svg>';
+    const lines = sets.map((points,index)=>{
+      const pinned = Boolean(old && index===0);
+      const setup = pinned ? old : a;
+      return {
+        pinned,
+        points:points.map(([v,n])=>X(v)+','+Y(n)).join(' '),
+        cx:X(setup.v),
+        cy:Y(measure(i,setup).value)
+      };
+    });
+    const description = 'Supply sweep from 0 to 18 V. Current setup '+measure(i,a).reading+
+      (old ? '. Pinned setup '+measure(i,old).reading : '');
+    return {lines,unit,max:number(+top.toFixed(1)),description};
   }
   return {measure,inputs,formula,explain,comparison,mentor,chart};
 }

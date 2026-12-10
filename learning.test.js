@@ -2,6 +2,31 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {sweep,assignment,shareCode,record,review,repaired}=require('./learning.js');
 const x={v:8,r:400,load:400,parallel:false};
+test('hosted assignments recognise directory and index URLs without accepting other origins',()=>{
+  const {parse}=require('./session.js');
+  const url='https://school.example/class/';
+  const hash='#lab=1-8-400-400-1';
+  for(const page of [new URL(url),new URL(url+'index.html')]){
+    assert.deepEqual(parse(url+hash,assignment,page),assignment(hash));
+    assert.deepEqual(parse(url+'index.html'+hash,assignment,page),assignment(hash));
+    assert.equal(parse('https://untrusted.example/class/'+hash,assignment,page),null);
+    assert.equal(parse(url+'other/'+hash,assignment,page),null);
+  }
+});
+test('all slider combinations can be shared and loaded without changing an input',()=>{
+  for(const [lab,parallel] of [[0,false],[1,false],[1,true],[2,false]]){
+    for(let v=1;v<=18;v++)for(let r=100;r<=1200;r+=50){
+      for(let load=100;load<=2000;load+=50){
+        const setup={v,r,load,parallel};
+        assert.deepEqual(assignment(shareCode(lab,setup)),{lab,x:setup});
+      }
+    }
+  }
+});
+test('non-text values cannot masquerade as assignment codes',()=>{
+  assert.equal(assignment(['#lab=0-6-300-400-0']),null);
+  assert.equal(assignment({toString(){throw Error('unexpected conversion')}}),null);
+});
 test('graph contains measured point and source endpoints',()=>{
   assert.deepEqual(sweep(0,x),[[0,0],[8,20],[18,45]]);
   assert.deepEqual(sweep(1,{...x,parallel:true})[1],[8,40]);

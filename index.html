@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>AETHER · Electronics lab</title>
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="studio.css">
-<header><div><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 29L17 3L33 29H24L17 16L10 29Z" fill="currentColor"/></svg>AETHER</strong><span id="progress"></span><button id="language" lang="ta">தமிழ் வழிகாட்டி</button><button id="theme">Light mode</button></div></header>
+</head>
+<body>
+<noscript>Enable JavaScript to use the interactive circuits and guided experiments.</noscript>
+<header><div><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 29L17 3L33 29H24L17 16L10 29Z" fill="currentColor"/></svg>AETHER</strong><span id="progress" role="status"></span><button id="language" lang="ta">தமிழ் வழிகாட்டி</button><button id="theme">Light mode</button></div></header>
 <main>
 <small>PHYSICS &nbsp; / &nbsp; DC ELECTRONICS</small>
 <h1>Electronics workbench</h1>
@@ -22,7 +27,7 @@
 <section class="board">
 <div class="row"><h2 id="title"></h2><button id="reset">Reset circuit</button></div>
 <div id="drawing"></div>
-<div id="meters" aria-live="polite"></div>
+<div id="meters" role="group" aria-label="Circuit readings"></div>
 <details open><summary id="axis">Voltage sweep</summary><div id="plot"></div></details>
 <div class="row"><button id="pin">Pin readings</button><button id="motion">Pause flow</button></div>
 <p id="comparison"></p>
@@ -39,6 +44,7 @@
 </div>
 <footer>Ideal DC models · Flow marks are illustrative. <button id="clear">Clear progress</button></footer>
 </main>
-<script src="physics.js"></script><script src="learning.js"></script><script src="instruments.js"></script><script src="lab.js"></script>
+<script src="physics.js"></script><script src="learning.js"></script><script src="session.js"></script><script src="render.js"></script><script src="instruments.js"></script><script src="lab.js"></script>
 <script src="study.js"></script><script src="studio.js"></script>
+</body>
 </html>

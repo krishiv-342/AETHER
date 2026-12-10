@@ -1,4 +1,6 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+.primary:hover{outline:2px solid var(--fg);outline-offset:2px}
 :root{color-scheme:dark;--bg:#080f19;--card:#101c2a;--line:#2b3b4e;--fg:#eff6ff;--muted:#afc1d4;--cyan:#51ebd5;--gold:#ffc376;--inset:#0a1521}
 .light{color-scheme:light;--bg:#edf3f7;--card:white;--line:#c6d2df;--fg:#162339;--muted:#40566c;--cyan:#006e65;--gold:#935000;--inset:#f2f7fa}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}

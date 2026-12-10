@@ -17,40 +17,16 @@ const quizzes = [
    ['With 12 V, 500 Ω series and 1 kΩ load, predict Zener current.',['13.8 mA','5.1 mA','8.7 mA'],2,'The source supplies 13.8 mA. Subtract the 5.1 mA load current.']]
 ];
 let lab, x, pin, attempts, q, misses;
-const done = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem('aether-v1'));
-  if (Array.isArray(saved)) saved.filter(n=>Number.isInteger(n)&&n>=0&&n<15).forEach(n=>done.add(n));
-} catch { /* Private browsing may disable storage. */ }
+const done = sessionData.completed();
 function progress(){
-  try { localStorage.setItem('aether-v1',JSON.stringify([...done])); } catch {}
+  sessionData.saveCompleted(done);
   const goals = [...done].filter(n=>n<3).length;
   const solved=[...done].filter(n=>n>=12).length;
   el('progress').textContent = goals+' / 3 experiments · '+(done.size-goals-solved)+' / 9 predictions · '+solved+' / 3 faults';
   dashboard();
 }
 const fmt = n => String(+n.toFixed(2));
-function schematic(y) {
-  const split = lab===1 && x.parallel;
-  const top = split ? 'H460' : 'H190 l10 -12 18 24 18 -24 18 24 18 -24 18 24 10 -12 H460';
-  const vertical = 'v42 l-12 10 24 14 -24 14 24 14 -24 14 12 10 V218';
-  const loop = 'M90 114 V52 '+top+' '+(lab ? vertical : 'V218')+' H90 V148';
-  const branch = split ? 'M255 52 '+vertical : lab===2 ? 'M320 52 V111 M320 147 V218' : '';
-  const label = (a,b,t)=>'<text x="'+a+'" y="'+b+'">'+t+'</text>';
-  const description = [x.v+' V across '+x.r+' ohms',x.r+' and '+x.load+' ohms in '+(split?'parallel':'series'),
-    'Series resistor feeding a 5.1 V Zener in parallel with the load'][lab];
-  el('drawing').innerHTML = `<svg viewBox="0 0 600 260" role="img" aria-label="${description}">
-  <g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-  <path d="${loop} ${branch} M58 114 H122 M73 148 H107"/>
-  <path class="flow ${flowRate(y.current)}" d="M90 114 V52 ${top.replace('H460',split?'H255':lab===2?'H320':'H460')} M${split?255:lab===2?320:460} 218 H90 V148"/>
-  <path class="flow ${flowRate(split?y.branch:lab===2?1000*y.output/x.load:y.current)}" d="M${split?255:lab===2?320:460} 52 H460 ${lab?vertical:'V218'} H${split?255:lab===2?320:460}"/>
-  ${split||y.zener?'<path class="flow '+flowRate(split?1000*x.v/x.r:y.zener)+'" d="'+branch+'"/>':''}
-  ${lab===2?'<path d="M295 101 V111 H345 V121 M300 147 L320 111 L340 147 Z"/>':''}
-  </g>${label(44,137,x.v+' V')+label(66,101,'+')+label(67,171,'−')}
-  ${label(245,29,'R₁ '+x.r+' Ω')}
-  ${lab?label(535,137,(lab===2?'RL ':'R₂ ')+x.load+' Ω'):label(519,139,fmt(y.current)+' mA')}
-  ${lab===2?label(252,135,'5.1 V')+label(320,246,y.zener?'Regulating':'Off'):''}</svg>`;
-}
+
 function readings(y){
   return [
     [['Current',y.current,'mA'],['Resistance',x.r,'Ω'],['Power',y.power,'mW']],
@@ -60,11 +36,11 @@ function readings(y){
 }
 function update(){
   const y = solve(lab,x);
-  schematic(y);
-  plot(y);
+  el('drawing').replaceChildren(drawCircuit(lab,x,y));
+  drawLivePlot(lab,x,y);
   tamilGuide();
   const meters = readings(y);
-  el('meters').innerHTML = meters.map(([name,n,u])=>`<div>${name}<b>${fmt(n)} ${u}</b></div>`).join('');
+  displayMeters(meters);
   el('comparison').textContent = pin ? 'Pinned at '+pin.setup+' · '+meters.map(([name,n,u],i)=>
     name+' '+fmt(pin.values[i][1])+' → '+fmt(n)+' '+u).join(' · ') : '';
   el('why').textContent = [
@@ -89,33 +65,60 @@ function start(i,setup=null,fault=false){
   el('brief').textContent=fault?mission[1]:['Keep 6 V and tune R₁.','Use 8 V with two 400 Ω resistors.','At 12 V aim for 5.1 V out and 5–10 mA through the Zener.'][i];
   el('steps').textContent=fault?mission[1]:steps;
   el('pin').textContent='Pin readings';
+  buildControls(i);
+  update();
+  quiz();
+  progress();
+}
+
+function buildControls(i) {
   el('controls').replaceChildren();
   if(i===1){
-    el('controls').innerHTML='<label>Connection<select id="mode"><option>Series</option><option>Parallel</option></select></label>';
+    const mode = htmlNode('select');
+    mode.id='mode';
+    mode.append(htmlNode('option','Series'),htmlNode('option','Parallel'));
+    const connection = htmlNode('label','Connection');
+    connection.append(mode);
+    el('controls').append(connection);
     el('mode').selectedIndex=x.parallel?1:0;
     el('mode').onchange=e=>{x.parallel=e.target.selectedIndex===1;update()};
   }
-  for(const [key,name,min,max,step,unit] of [['v','Supply voltage',1,18,1,'V'],['r','Resistance R₁',100,1200,50,'Ω'],['load',i===2?'Load resistance':'Resistance R₂',100,2000,50,'Ω']]){
+  const controls = [
+    ['v','Supply voltage','V'],
+    ['r','Resistance R₁','Ω'],
+    ['load',i===2?'Load resistance':'Resistance R₂','Ω']
+  ];
+  for(const [key,name,unit] of controls){
     if(!i && key==='load') continue;
+    const {min,max,step}=limits[key];
     const label=document.createElement('label');
     label.htmlFor=key;
-    label.innerHTML=name+'<output>'+x[key]+' '+unit+'</output>';
+    label.textContent=name;
+    const readout=htmlNode('output',x[key]+' '+unit);
+    readout.setAttribute('aria-hidden','true');
+    label.append(readout);
     const slider=document.createElement('input');
     Object.assign(slider,{type:'range',id:key,min,max,step,value:x[key]});
+    slider.setAttribute('aria-valuetext',readout.textContent);
     slider.oninput=()=>{
-      x[key]=Number(slider.value);
-      label.lastChild.textContent=x[key]+' '+unit;
+      const candidate=Number(slider.value);
+      if(!validSetting(key,candidate)){
+        slider.value=x[key];
+        return;
+      }
+      x[key]=candidate;
+      readout.textContent=x[key]+' '+unit;
+      slider.setAttribute('aria-valuetext',readout.textContent);
       update();
     };
     el('controls').append(label,slider);
   }
-  update(); quiz(); progress();
 }
 function guide(hint){
   if(detective){
     if(repaired(lab,x)){
       done.add(12+lab);progress();
-      el('feedback').textContent='Fault solved. Pin your repair to keep it in My learning.';
+      el('feedback').textContent='Fault solved. Pin your repair to keep it in Learning analytics.';
     }else{
       attempts++;
       el('feedback').textContent=hint||attempts>1?faults[lab][5]:'Still outside the target. '+faults[lab][1];
@@ -170,7 +173,7 @@ function quiz(){
 }
 labs.forEach(([name,level],i)=>{
   const b=document.createElement('button');
-  b.innerHTML='<span>0'+(i+1)+' · '+level+'</span>'+name;
+  b.append(htmlNode('span','0'+(i+1)+' · '+level),name);
   b.onclick=()=>start(i);
   document.querySelector('nav').append(b);
 });
@@ -179,13 +182,24 @@ el('hint').onclick=()=>guide(true);
 el('check').onclick=()=>guide(false);
 el('reset').onclick=()=>start(lab,null,detective);
 el('pin').onclick=()=>{
-  if(!pin)rememberSetup();
-  pin=pin?null:{values:readings(solve(lab,x)),setup:x.v+' V, '+x.r+' Ω'+(lab?', '+x.load+' Ω':'')+(lab===1?(x.parallel?' parallel':' series'):'')};
+  if(pin){
+    pin=null;
+  }else{
+    rememberSetup();
+    const topology=lab===1 ? (x.parallel?' parallel':' series') : '';
+    const second=lab ? ', '+x.load+' Ω' : '';
+    pin={
+      setupData:{...x},
+      values:readings(solve(lab,x)),
+      setup:x.v+' V, '+x.r+' Ω'+second+topology
+    };
+  }
   el('pin').textContent=pin?'Unpin':'Pin readings';update();
 };
-el('clear').onclick=()=>{if(confirm('Clear progress, practice scores and saved experiments on this device?')){done.clear();memory={stats:[],logs:[]};saveLearning();start(lab)}};
+el('clear').onclick=()=>{if(confirm('Clear progress, practice scores and saved experiments on this device?')){done.clear();memory=sessionData.empty();saveLearning();start(lab)}};
 el('theme').onclick=()=>{el('theme').textContent=document.body.classList.toggle('light')?'Dark mode':'Light mode'};
 el('motion').onclick=()=>{el('motion').textContent=document.body.classList.toggle('paused')?'Resume flow':'Pause flow'};
 if(matchMedia('(prefers-reduced-motion: reduce)').matches) el('motion').click();
+if(matchMedia('(prefers-color-scheme: light)').matches) el('theme').click();
 start(0);
 connectTools();

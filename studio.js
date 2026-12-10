@@ -58,7 +58,8 @@ function mountStudio(){
       own.hidden=wasHidden;
     });
   }
-  for(const id of ['detective','language','practice','apply','clear'])capture(get(id),closePanels);
+  // Keep the assignment panel open so both success and validation messages are visible.
+  for(const id of ['detective','language','practice','clear'])capture(get(id),closePanels);
   document.querySelector('nav').addEventListener('click',closePanels,true);
   get('history').addEventListener('click',closePanels,true);
   const form=create('form');
@@ -107,11 +108,10 @@ function mountStudio(){
     const old=pin?.setupData;
     comparison.replaceChildren();
     if(old){
-      comparison.innerHTML=tools.chart(lab,x,old);
+      comparison.append(drawSweep(tools.chart(lab,x,old)));
       comparison.append(create('p','Shared scale · Dashed = pinned · Solid = now. '+tools.comparison(lab,old,x)));
     }
   }
-  get('pin').addEventListener('click',()=>{if(pin)pin.setupData={...x}});
   function renderRecord(){
     const old=pin?.setupData;
     
@@ -123,7 +123,7 @@ function mountStudio(){
     const circuit=get('drawing').firstElementChild.cloneNode(true);
     circuit.querySelectorAll('.flow').forEach(path=>path.remove());
     const graph=create('div');
-    graph.innerHTML=tools.chart(lab,x,old);
+    graph.append(drawSweep(tools.chart(lab,x,old)));
     graph.append(create('p',get('axis').textContent+(old?' · Dashed = pinned · Solid = now':'')));
     figures.append(circuit,graph);
     const table=create('table');
