@@ -31,8 +31,10 @@ function setup(){
     getElementById:id=>nodes[id],createElement:element,
     querySelector:key=>nodes[key],querySelectorAll:()=>nodes.nav.children
   };
-  const context=vm.createContext({document,matchMedia:()=>({matches:false}),confirm:()=>true});
-  for(const file of ['physics.js','lab.js'])vm.runInContext(read(file),context);
+  for(const id of ['dashboard','tamil','sharePanel'])nodes[id].hidden=true;
+  const context=vm.createContext({document,matchMedia:()=>({matches:false}),confirm:()=>true,
+    location:{protocol:'file:',hash:''},window:{addEventListener(){}}});
+  for(const file of ['physics.js','learning.js','instruments.js','lab.js'])vm.runInContext(read(file),context);
   nodes.change=(key,value)=>{nodes[key].value=value;nodes[key].oninput()};
   return nodes;
 }
@@ -42,6 +44,35 @@ test('pin and compare, then complete the first experiment',()=>{
   assert.match(n.comparison.textContent,/20 → 10 mA/);
   n.check.click(); assert.match(n.progress.textContent,/1 \/ 3/);
   n.reset.click(); assert.equal(n.comparison.textContent,'');
+});
+test('a pinned parallel setup can be loaded offline without exposing a path',()=>{
+  const n=setup();
+  n.nav.children[1].click();
+  n.mode.onchange({target:{selectedIndex:1}});
+  n.pin.click();n.teacher.click();
+  assert.equal(n.code.value,'#lab=1-8-400-400-1');
+  n.reset.click();n.apply.click();assert.equal(n.mode.selectedIndex,1);
+  n.reset.click();n.history.firstChild.click();assert.equal(n.mode.selectedIndex,1);
+  n.code.value='#lab=0-0-0-0-0';n.apply.click();
+  assert.match(n.shareStatus.textContent,/Invalid/);
+});
+test('detective, graph and bilingual guidance',()=>{
+  const n=setup();
+  n.detective.click();n.change('r',600);n.check.click();
+  assert.match(n.feedback.textContent,/Fault solved/);
+  assert.match(n.plot.markup,/15 mA/);
+  n.language.click();assert.match(n.taText.textContent,/15 mA/);
+  n.nav.children[2].click();assert.match(n.taTitle.textContent,/செனர்/);
+});
+test('retries within one prediction do not trigger review',()=>{
+  const n=setup();
+  n.options.firstChild.click();n.options.firstChild.click();
+  assert.equal(n.practice.hidden,true);
+  n.reset.click();n.options.firstChild.click();
+  assert.equal(n.practice.hidden,false);
+  n.practice.click();n.options.children[1].click();
+  n.practice.click();n.options.children[1].click();
+  assert.equal(n.practice.hidden,true);
 });
 test('network and regulator missions share progress and support clear',()=>{
   const n=setup();

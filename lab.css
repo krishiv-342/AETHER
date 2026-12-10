@@ -32,6 +32,26 @@ nav button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);backgro
 text{font:bold 18px Consolas,monospace;fill:var(--fg);text-anchor:middle}
 .flow{stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 32;animation:run 1.6s linear infinite}
 .paused .flow{animation-play-state:paused}
+.flow.slow{animation-duration:3s}
+.flow.medium{animation-duration:1.9s}
+.flow.fast{animation-duration:1.15s}
+.flow.rapid{animation-duration:.68s}
+.tools{justify-content:flex-start;margin-bottom:16px}
+main>section{margin-bottom:16px}
+#dashboard button,#history button{margin:4px;text-align:left}
+#scores{display:flex;flex-wrap:wrap;gap:15px}
+#scores div{flex:1 1 175px;background:var(--inset);padding:12px;border-radius:9px}
+#scores b{display:block}
+#code{background:var(--inset);color:var(--fg);padding:12px;height:44px;border:1px solid var(--line);font:16px monospace}
+#tamil{border-left:4px solid var(--gold);line-height:1.9}
+#brief{color:var(--gold)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600;color:var(--muted)}
+#plot svg{width:100%;max-height:165px;display:block}
+#plot text{font-size:16px}
+#plot p{font-size:14px;margin:2px 0}
+#detective[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+@media(max-width:520px){.tools{gap:6px}.tools button{font-size:13px;padding:8px}#plot text{font-size:21px}header button{font-size:12px;padding:8px}}
 @keyframes run{to{stroke-dashoffset:-66}}
 #meters{margin:18px 0;color:var(--muted);letter-spacing:0}
 #meters b{display:block;font-size:clamp(17px,2vw,24px)}

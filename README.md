@@ -16,13 +16,23 @@ Download **Code → Download ZIP**, extract everything, then open **index.html**
 
 Each lab has three prediction questions. Choose an answer to reveal feedback. Incorrect attempts unlock an explanation. Completed questions count once, even after review.
 
+## Explore the workbench
+
+- **Voltage sweep** holds resistance and topology fixed. The gold marker follows your supply voltage. The Zener view plots output voltage, so a horizontal segment shows regulation. Dots move in four speed bands based on conventional current in each path. They do not represent physical drift velocity.
+- **Circuit Detective** loads a faulty setup for the selected topic. Read the target, change the controls and check your repair. Reset restores the fault. Leave this mode to return to guided goals.
+- **My learning** shows first-response accuracy, goals and repairs. Only the first choice on each presentation counts. Two missed first responses on a topic trigger review. Two consecutive correct first responses clear it. This is a practice indicator, not certification.
+- **Pin readings** saves the ten most recent distinct configurations. Restore one from My learning to repeat a measurement. Restoring a circuit returns to guided mode.
+- **Share assignment** captures the current inputs and the selected lab’s standard goal. Open the panel again after changing inputs. On a static host, share the generated URL. Offline, send the short setup code with a copy of the app. The recipient opens Share assignment, pastes the code and chooses Load setup. No private file paths, scores or arbitrary scripts are imported.
+- **தமிழ் வழிகாட்டி** adds a Tamil explanation, experiment objective and prediction prompt. Controls, answer buttons and detailed feedback remain in English.
+
 ## Approach and assumptions
 
 - **physics.js** implements ideal DC calculations in volts and ohms. Current is displayed in mA and power in mW. Series resistances add. Parallel conductances add.
 - For the shunt regulator, output is the smaller of the unloaded-by-diode divider voltage and 5.1 V. Zener current is series current minus load current, floored at zero. The 5–10 mA goal is a classroom exercise. This ideal model omits component tolerances, temperature, power limits and breakdown curvature.
 - **lab.js** redraws the SVG and meters on input. Flow marks show direction qualitatively. The rule-based coach uses the selected circuit, current readings, target and retry count to suggest a next step. It runs locally. Quiz questions use fixed scenarios independent of slider positions.
 - **index.html** and **lab.css** provide native keyboard controls, text equivalents for readings, status announcements, light and dark modes, and pausable motion. Reduced-motion preferences start the animation paused.
-- Only completion IDs are stored in localStorage when available. Clear progress removes the recorded achievements. Storage restrictions may limit progress to the current page. No analytics or external resources. SVG markup uses internal labels and bounded numeric inputs.
+- **learning.js** contains sweep, review, assignment validation and fault rules. **instruments.js** manages the graph, local history, Tamil guide and classroom controls.
+- Completion IDs, first-response counters and pinned circuit settings are stored in localStorage when available. Clear progress resets all three. Storage restrictions may limit progress to the current page. No analytics or external resources. SVG markup uses internal labels and bounded numeric inputs.
 
 ## Tests
 
@@ -30,5 +40,6 @@ With Node.js 24, run `node --test --test-isolation=none` from the extracted proj
 
 - **physics.test.js** covers invalid inputs, zero supply, units, topology, regulation threshold, goal feasibility and current conservation over 16,146 slider combinations.
 - **workflow.test.js** exercises the interface handlers using minimal DOM doubles, including comparison, retry, navigation, scoring and reset.
+- **learning.test.js** checks the graph transition, assignment round trips, input rejection, review scheduling and fault targets.
 
 For a browser check, repeat the lesson using Tab and arrow keys, try a narrow screen, pause the flow, switch themes and reload to check progress persistence where supported. The automated tests do not verify rendering or screen-reader output.

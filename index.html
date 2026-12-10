@@ -5,21 +5,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
 <title>AETHER · Electronics lab</title>
 <link rel="stylesheet" href="lab.css">
-<header><div><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 29L17 3L33 29H24L17 16L10 29Z" fill="currentColor"/></svg>AETHER</strong><span id="progress"></span><button id="theme">Light mode</button></div></header>
+<header><div><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 29L17 3L33 29H24L17 16L10 29Z" fill="currentColor"/></svg>AETHER</strong><span id="progress"></span><button id="language" lang="ta">தமிழ் வழிகாட்டி</button><button id="theme">Light mode</button></div></header>
 <main>
 <small>PHYSICS &nbsp; / &nbsp; DC ELECTRONICS</small>
 <h1>Electronics workbench</h1>
 <nav aria-label="Concept library"></nav>
+<div class="row tools"><button id="detective">Circuit Detective</button><button id="teacher">Share assignment</button><button id="journal">My learning</button></div>
+<section id="sharePanel" hidden><h2>Teacher assignment</h2><p>Students start with these settings and solve the lab’s guided goal. Send the code with a copy of AETHER, or share a link when hosted.</p>
+<label>Setup code or web link<input type="text" id="code" maxlength="500"></label>
+<div class="row"><button id="copy">Copy setup</button><button id="apply">Load setup</button></div><p role="status" id="shareStatus"></p></section>
+<section hidden id="dashboard"><h2>My learning</h2><div id="scores"></div><p id="recommend"></p><button id="practice">Practise again</button>
+<h2>Experiment history</h2><p>Pin readings to save up to 10 setups on this device. Select one to restore it.</p><div id="history"></div></section>
+<section hidden id="tamil" lang="ta"><h2 id="taTitle"></h2><p id="taText"></p><p id="taQuiz"></p></section>
 <div class="grid">
 <section class="board">
 <div class="row"><h2 id="title"></h2><button id="reset">Reset circuit</button></div>
 <div id="drawing"></div>
 <div id="meters" aria-live="polite"></div>
+<details open><summary id="axis">Voltage sweep</summary><div id="plot"></div></details>
 <div class="row"><button id="pin">Pin readings</button><button id="motion">Pause flow</button></div>
 <p id="comparison"></p>
 </section>
 <section><small>01 &nbsp; / &nbsp; EXPERIMENT GOAL</small>
-<h2 id="task"></h2><div id="controls"></div>
+<h2 id="task"></h2><p id="brief"></p><div id="controls"></div>
 <div class="coach"><b>Lab coach</b><p id="why"></p></div></section>
 <section><small>02 &nbsp; / &nbsp; GUIDED EXPERIMENT</small>
 <p id="steps"></p>
@@ -30,5 +38,5 @@
 </div>
 <footer>Ideal DC models · Flow marks are illustrative. <button id="clear">Clear progress</button></footer>
 </main>
-<script src="physics.js"></script><script src="lab.js"></script>
+<script src="physics.js"></script><script src="learning.js"></script><script src="instruments.js"></script><script src="lab.js"></script>
 </html>
