@@ -62,11 +62,11 @@ function update(){
   el('comparison').textContent = pin ? 'Pinned at '+pin.setup+' · '+meters.map(([name,n,u],i)=>
     name+' '+fmt(pin.values[i][1])+' → '+fmt(n)+' '+u).join(' · ') : '';
   el('why').textContent = [
-    'I = V / R. '+x.v+' V ÷ '+x.r+' Ω gives '+fmt(y.current)+' mA. More resistance restricts current at the same voltage.',
-    (x.parallel?'Both paths receive '+x.v+' V. Their currents add, so equivalent resistance is below either resistor.':'One path carries the same current through both resistors. Their resistances add.')+' The supply sees '+fmt(y.resistance)+' Ω.',
-    y.zener ? 'The diode holds 5.1 V. Of '+fmt(y.current)+' mA supplied, '+fmt(5100/x.load)+' mA feeds the load. The rest flows through the Zener.' :
+    ()=>'I = V / R. '+x.v+' V ÷ '+x.r+' Ω gives '+fmt(y.current)+' mA. More resistance restricts current at the same voltage.',
+    ()=>(x.parallel?'Both paths receive '+x.v+' V. Their currents add, so equivalent resistance is below either resistor.':'One path carries the same current through both resistors. Their resistances add.')+' The supply sees '+fmt(y.resistance)+' Ω.',
+    ()=>y.zener ? 'The diode holds 5.1 V. Of '+fmt(y.current)+' mA supplied, '+fmt(5100/x.load)+' mA feeds the load. The rest flows through the Zener.' :
     'The divider gives '+fmt(y.output)+' V. Regulation requires more than '+fmt(5.1*(1+x.r/x.load))+' V input with this load. Increase load resistance to draw less current.'
-  ][lab];
+  ][lab]();
   el('feedback').textContent='';
 }
 function start(i){
